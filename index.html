@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Area &amp; Volume Game</title>
+<meta name="claude:search" content="An English math game for kids about area and volume. Two modes: a 3D swimming pool where you find surface area, volume and liters of water, and composite figures made of two overlapping transparent boxes, blue and red, where you find the total surface area. Change measurements with sliders, answer questions and earn stars with two robot characters.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap">
+<style>
+:root{--card:#fff;--ink:#0b1f4d;--sub:#3d5a8c;--line:#bcd2f5;--field:#eef4ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#0b1f4d,#15409a 55%,#0f6f8f);background-attachment:fixed;color:var(--ink);font-family:"Baloo 2",system-ui,"Segoe UI",sans-serif;font-size:17px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:12px}
+.hero{display:flex;align-items:center;gap:4px;margin:4px 0}
+.hero svg{width:86px;height:86px;flex:none;animation:bob 2.6s ease-in-out infinite}
+.hero svg:last-child{animation-delay:-1.3s}
+h1{flex:1;text-align:center;margin:0;font-size:26px;line-height:1.2;background:linear-gradient(90deg,#35f0ff,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.hero svg.jump{animation:jump .7s}
+.hero svg.shake{animation:shake .5s}
+@keyframes jump{0%,100%{transform:none}40%{transform:translateY(-24px) rotate(-8deg) scale(1.12)}70%{transform:translateY(0) rotate(6deg)}}
+@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){.hero svg{animation:none!important}}
+.say{background:#fff;border:4px solid #35f0ff;border-radius:22px;padding:8px 14px;margin:4px 0 14px;font-weight:700;text-align:center;box-shadow:0 5px 0 #1d9fbf}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs button{padding:10px 6px;border-radius:18px;border:4px solid;font-size:18px;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+#t1{background:#e6f0ff;border-color:#3a86ff;color:#1d4fb8}
+#t2{background:#fff1e0;border-color:#ff8a1f;color:#a54f00}
+#t1[aria-selected=true]{background:#3a86ff;color:#fff}
+#t2[aria-selected=true]{background:#ff8a1f;color:#fff}
+.card{background:var(--card);border:4px solid var(--line);border-radius:26px;padding:12px;margin-bottom:12px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+#cc{border-color:#3a86ff}#ctl{border-color:#2ec4b6}#law{border-color:#ff8a1f}#game{border-color:#35f0ff}
+#c{width:100%;height:290px;display:block;border-radius:16px;touch-action:none;cursor:grab;background:linear-gradient(#cfe6ff,#f4f9ff)}
+.hint{font-size:14px;color:var(--sub);text-align:center;margin:4px 0 0}
+.row{display:grid;grid-template-columns:120px 1fr 34px;align-items:center;gap:8px}
+.row output{text-align:right;font-weight:700}
+input[type=range]{width:100%;accent-color:#3a86ff}
+.grp{margin:10px 0 2px;font-weight:700}
+.grp i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.top{display:flex;justify-content:space-between;color:var(--sub);font-size:15px}
+.q{font-size:19px;font-weight:700;margin:6px 0}
+.ans{display:flex;gap:8px;align-items:center}
+.ans input{flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:12px;border:3px solid #3a86ff;background:var(--field);color:var(--ink)}
+.unit{color:var(--sub);min-width:44px}
+.btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:8px 16px;font-size:18px;background:#3a86ff;color:#fff;box-shadow:0 5px 0 #1d4fb8;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #1d4fb8}
+button.alt{background:#2ec4b6;color:#04303c;box-shadow:0 5px 0 #1a8f84}
+button:focus-visible,input:focus-visible{outline:3px solid #ff5d5d;outline-offset:2px}
+code{background:#e0ecff;padding:1px 6px;border-radius:6px}
+.fb{margin:6px 0 0;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<div class="hero">
+<svg viewBox="0 0 100 100" aria-hidden="true"><line x1="50" y1="8" x2="50" y2="22" stroke="#9fb4d6" stroke-width="4"/><circle cx="50" cy="8" r="5" fill="#ff5d5d"/><rect x="22" y="22" width="56" height="44" rx="12" fill="#3a86ff"/><rect x="30" y="32" width="40" height="18" rx="9" fill="#0b1f4d"/><circle cx="41" cy="41" r="5" fill="#35f0ff"/><circle cx="59" cy="41" r="5" fill="#35f0ff"/><rect x="38" y="56" width="24" height="5" rx="2.5" fill="#0b1f4d"/><rect x="14" y="34" width="8" height="18" rx="4" fill="#9fb4d6"/><rect x="78" y="34" width="8" height="18" rx="4" fill="#9fb4d6"/><rect x="28" y="70" width="44" height="24" rx="8" fill="#ff8a1f"/><circle cx="50" cy="82" r="6" fill="#ffd23f"/></svg>
+<h1>📐 Area &amp; Volume Game</h1>
+<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="46" y="4" width="8" height="14" rx="3" fill="#ffd23f"/><rect x="20" y="18" width="60" height="46" rx="18" fill="#2ec4b6"/><circle cx="38" cy="40" r="10" fill="#fff"/><circle cx="62" cy="40" r="10" fill="#fff"/><circle cx="40" cy="41" r="5" fill="#0b1f4d"/><circle cx="64" cy="41" r="5" fill="#0b1f4d"/><path d="M38 54 Q50 62 62 54" fill="none" stroke="#0b1f4d" stroke-width="3.5" stroke-linecap="round"/><rect x="12" y="30" width="8" height="16" rx="4" fill="#7ad7cf"/><rect x="80" y="30" width="8" height="16" rx="4" fill="#7ad7cf"/><rect x="26" y="68" width="48" height="26" rx="10" fill="#5b5bd6"/><rect x="40" y="76" width="20" height="10" rx="3" fill="#35f0ff"/></svg>
+</div>
+<p class="say" id="say"></p>
+<div class="tabs" role="tablist">
+<button id="t1" role="tab" type="button" aria-selected="true">🏊 The Pool</button>
+<button id="t2" role="tab" type="button" aria-selected="false">🧱 Composite Figures</button>
+</div>
+<div class="card" id="cc"><canvas id="c" aria-label="3D shape"></canvas><p class="hint">Drag to rotate the shape</p></div>
+<div class="card" id="ctl"></div>
+<div class="card" id="law"></div>
+<div class="card" id="game">
+<div class="top"><span id="prog"></span><span id="stars">⭐ 0</span></div>
+<div id="qs"></div>
+<div class="btns"><button id="nw" class="alt" type="button">🎲 New challenge</button></div>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var mode=1,stars=0;
+var P={L:8,W:4,D:2,bx:4,by:4,bz:4,rx:5,ry:2,rz:3,ov:2};
+var DEF={
+1:[['g','Pool size','#3a86ff'],['L','Length (m)',2,15,1],['W','Width (m)',2,10,1],['D','Depth (m)',1,4,1]],
+2:[['g','Blue box','#3a86ff'],['bx','Length',2,6,1],['by','Height',2,6,1],['bz','Width',2,6,1],
+   ['g','Red box','#e0503f'],['rx','Length',2,8,1],['ry','Height',1,5,1],['rz','Width',1,5,1],
+   ['g','Overlap','#7a6bff'],['ov','Overlap length',0,6,1]]};
+function ov3(){return[Math.min(P.ov,P.bx,P.rx),Math.min(P.by,P.ry),Math.min(P.bz,P.rz)];}
+function usa(){var S={};function add(x0,x1,y0,y1,z0,z1){for(var x=x0;x<x1;x++)for(var y=y0;y<y1;y++)for(var z=z0;z<z1;z++)S[x+','+y+','+z]=1;}
+add(0,2*P.bx,0,2*P.by,-P.bz,P.bz);add(2*(P.ov-P.rx),2*P.ov,0,2*P.ry,-P.rz,P.rz);
+var n=0,D=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+for(var k in S){var p=k.split(',').map(Number);D.forEach(function(d){if(!S[(p[0]+d[0])+','+(p[1]+d[1])+','+(p[2]+d[2])])n++;});}
+return n/4;}
+var SA='2 × (length × width + length × height + width × height)';
+var Q={
+1:[['What is the total area of the pool (the floor + the four walls)?','m²',function(){return P.L*P.W+2*(P.L+P.W)*P.D},'Floor: length × width. Walls: 2 × (length + width) × depth. Then add them together.'],
+   ['What is the volume of the pool?','m³',function(){return P.L*P.W*P.D},'Volume = length × width × depth'],
+   ['🎁 Bonus: How many liters of water are needed to fill the pool?','liters',function(){return P.L*P.W*P.D*1000},'Length × width × depth, then × 1000 (1 m³ = 1000 liters)']],
+2:[['What is the total surface area of the blue box (all 6 faces)?','m²',function(){return 2*(P.bx*P.bz+P.bx*P.by+P.bz*P.by)},SA],
+   ['What is the total surface area of the red box (all 6 faces)?','m²',function(){return 2*(P.rx*P.rz+P.rx*P.ry+P.rz*P.ry)},SA],
+   ['What is the total area of the two boxes together (the outer shape after they overlap)?','m²',usa,'Blue area + red area − the faces hidden inside the other box']]};
+var sl={},ou={};
+function controls(){
+  var c=$('ctl');c.innerHTML='';sl={};ou={};
+  DEF[mode].forEach(function(x){
+    if(x[0]==='g'){var g=document.createElement('div');g.className='grp';g.innerHTML='<i style="background:'+x[2]+'"></i>'+x[1];c.appendChild(g);return;}
+    var k=x[0],r=document.createElement('div');r.className='row';
+    r.innerHTML='<span>'+x[1]+'</span><input type="range" min="'+x[2]+'" max="'+x[3]+'" step="'+x[4]+'" aria-label="'+x[1]+'"><output></output>';
+    c.appendChild(r);sl[k]=r.querySelector('input');ou[k]=r.querySelector('output');
+    sl[k].addEventListener('input',function(){P[k]=parseFloat(sl[k].value);refresh();});
+  });
+}
+function sync(){
+  if(mode===2){sl.ov.max=Math.min(P.bx,P.rx);if(P.ov>+sl.ov.max)P.ov=+sl.ov.max;}
+  for(var k in sl){sl[k].value=P[k];ou[k].textContent=P[k];}
+}
+function law(){
+  var e=$('law');
+  if(mode!==1){e.style.display='none';return;}
+  e.style.display='block';
+  e.innerHTML='<div class="grp">📐 Measuring Area</div><p style="margin:0">Total area = <code>length × width + 2 × (length + width) × depth</code></p><div class="grp">📘 Measuring Volume</div><p style="margin:0">Volume = <code>length × width × depth</code></p><div class="grp">💧 Water needed to fill the pool</div><p style="margin:0;color:var(--sub)">1 m³ = 1000 liters. Change the measurements, then work it out yourself 😊</p>';
+}
+/* 3D */
+var cv=$('c'),ren,scene,cam,root,ok=false;
+try{ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(45,1,.1,200);
+scene.add(new THREE.AmbientLight(0xffffff,.8));var dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(5,10,7);scene.add(dl);
+root=new THREE.Group();scene.add(root);ok=true;}catch(e){cv.outerHTML='<p>Your browser does not support 3D.</p>';}
+var rx=.35,ry=.55,drag=false,lx=0,ly=0;
+function mat(c,o){return new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:o,depthWrite:false})}
+function box(g,w,h,d,x,y,z,col,op,edge){
+  var geo=new THREE.BoxGeometry(w,h,d),m=new THREE.Mesh(geo,mat(col,op));m.position.set(x,y,z);g.add(m);
+  var l=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:edge||col}));l.position.copy(m.position);g.add(l);
+}
+function build(){
+  if(!ok)return;
+  while(root.children.length){root.children.pop().traverse(function(m){if(m.geometry)m.geometry.dispose();});}
+  var g=new THREE.Group(),span;root.add(g);
+  if(mode===1){
+    g.position.y=-P.D/2;
+    box(g,P.L,P.D,P.W,0,P.D/2,0,0xd6f1fa,.22,0x1fb5d6);
+    box(g,P.L-.05,P.D,P.W-.05,0,P.D/2,0,0x2a9df4,.5,0x1c7fcf);
+    span=Math.max(P.L,P.W*1.3,P.D*2);
+  }else{
+    var x0=P.ov-P.rx,x1=P.bx,H=Math.max(P.by,P.ry);
+    g.position.set(-(x0+x1)/2,-H/2,0);
+    box(g,P.bx,P.by,P.bz,P.bx/2,P.by/2,0,0x4f7cf0,.55,0x2f5ed6);
+    box(g,P.rx,P.ry,P.rz,P.ov-P.rx/2,P.ry/2,0,0xe06a5a,.55,0xc24a3a);
+    span=Math.max(x1-x0,H*1.4,P.bz*1.6);
+  }
+  cam.position.set(0,0,span*1.9+3);cam.lookAt(0,0,0);
+}
+function size(){if(!ok)return;var w=cv.clientWidth,h=cv.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+window.addEventListener('resize',size);
+cv.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointerup',function(){drag=false;});
+cv.addEventListener('pointermove',function(e){if(!drag)return;ry+=(e.clientX-lx)*.01;rx=Math.max(-1.2,Math.min(1.4,rx+(e.clientY-ly)*.01));lx=e.clientX;ly=e.clientY;});
+var calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(){requestAnimationFrame(loop);if(!ok)return;if(!drag&&!calm)ry+=.003;root.rotation.set(rx,ry,0);ren.render(scene,cam);})();
+/* game */
+function fmt(n){return n.toLocaleString('en-US',{maximumFractionDigits:2});}
+function say(t,h){$('say').textContent=t;document.querySelectorAll('.hero svg').forEach(function(e){e.classList.remove('jump','shake');void e.getBoundingClientRect();e.classList.add(h?'jump':'shake');});}
+function showQ(){
+  var list=Q[mode],box=$('qs');box.innerHTML='';
+  say(mode===1?"Hi! I'm Robo and this is Meka 🤖 Help us find the pool's area, volume and how much water it needs! 🏊":'Challenge time! Two boxes overlap. Can you find their total area? 🧱💪',1);
+  $('prog').textContent='Challenge questions: '+list.length;
+  list.forEach(function(q,i){
+    var d=document.createElement('div');d.style.cssText='margin:10px 0;padding-bottom:8px;border-bottom:2px dashed var(--line)';
+    d.innerHTML='<div class="q">'+(i+1)+'. '+q[0]+'</div><div class="ans"><input type="number" inputmode="decimal" step="any" placeholder="Type your answer"><span class="unit">'+q[1]+'</span></div><div class="btns"><button type="button">Check</button><button type="button" class="alt">💡 Hint</button></div><p class="fb"></p>';
+    box.appendChild(d);
+    var inp=d.querySelector('input'),bs=d.querySelectorAll('button'),fb=d.querySelector('.fb'),done=false;
+    bs[0].onclick=function(){
+      var v=parseFloat(inp.value);if(isNaN(v)){fb.textContent='Type a number first 🙂';return;}
+      var a=q[2]();
+      if(Math.abs(v-a)<=Math.max(.01,Math.abs(a)*.005)){if(!done){done=true;stars++;$('stars').textContent='⭐ '+stars;}fb.textContent='🌟 Correct! The answer is '+fmt(a)+' '+q[1];say('Yes! Awesome work! 🎉🏆',1);}
+      else{fb.textContent=(v<a?'⬆️ The answer is bigger. ':'⬇️ The answer is smaller. ')+'Try again or press Hint.';say("So close! Don't give up, you can do it 💪",0);}
+    };
+    bs[1].onclick=function(){fb.innerHTML='💡 <code>'+q[3]+'</code>';};
+  });
+}
+function refresh(){if(mode===1)P.w=P.D;sync();build();law();}
+function setMode(m){
+  mode=m;$('t1').setAttribute('aria-selected',m===1);$('t2').setAttribute('aria-selected',m===2);
+  controls();refresh();showQ();
+}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function fresh(){
+  DEF[mode].forEach(function(x){if(x[0]!=='g')P[x[0]]=rnd(x[2],x[3]);});
+  if(mode===2)P.ov=rnd(1,Math.min(P.bx,P.rx));
+  refresh();showQ();
+}
+$('nw').addEventListener('click',fresh);
+$('t1').addEventListener('click',function(){setMode(1)});
+$('t2').addEventListener('click',function(){setMode(2)});
+size();setMode(1);
+})();
+</script>
+</body>
+</html>
